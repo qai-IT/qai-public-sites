@@ -13,7 +13,7 @@
   --line: #dbe5ed;
   --page: #f5f8fb;
   --third-fill: #267653;
-  --public-fill: #a63c48;
+  --public-fill: #626e7b;
   --radius: 14px;
   font-family: "Segoe UI", Arial, sans-serif;
   color: var(--ink);
@@ -125,7 +125,7 @@ kbd { display: grid; place-items: center; min-width: 20px; height: 22px; padding
 .tag::before { content: ""; display: block; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
 .tag.a, .tag.c { background: #e1f3e8; color: #165638; }
 .tag.c::before { border: 1px solid currentColor; background: transparent; }
-.tag.s { background: #f9e6e8; color: #882633; }
+.tag.s { background: #e7ebef; color: #43515d; }
 .tag.u { background: #f0f3f8; color: #465c70; }
 .mini-heading { font-size: .78rem; text-transform: uppercase; letter-spacing: .095em; color: #315b7a; }
 .scope { margin: 4px 0 0; font-size: .875rem; font-weight: 660; }
@@ -416,6 +416,7 @@ function zoomToState(shape, state, immediate = false) {
 function resetZoom() {
   if (!zoomedIn) return;
   zoomedIn = false;
+  shapes.get(currentCode)?.setAttribute("aria-pressed", "false");
   animateMap(nationalView);
   mapCaption.hidden = false;
   mapSummary.hidden = true;
@@ -453,7 +454,7 @@ function selectState(code, { updateURL = true, moveFocus = false, zoom = updateU
   currentCode = code;
   const shape = shapes.get(code);
   shape.classList.add("is-selected");
-  shape.setAttribute("aria-pressed", "true");
+  shape.setAttribute("aria-pressed", String(zoom));
   labels.get(code).classList.add("is-selected");
   directoryRows.get(code).classList.add("selected-row");
   if (zoom) zoomToState(shape, state, !updateURL);
@@ -565,15 +566,23 @@ function buildCodeDetails(code) {
   return section;
 }
 
+function activateMapState(code) {
+  if (zoomedIn && currentCode === code) {
+    resetZoom();
+    return;
+  }
+  selectState(code);
+}
+
 function buildMap() {
   for (const { code, path, position: [x, y], leader } of geometry) {
     const shape = svgElement("path", { d: path, class: "state-shape", role: "button", tabindex: "0", "aria-pressed": "false" });
     shape.append(svgElement("title", {}));
-    shape.addEventListener("click", () => selectState(code));
+    shape.addEventListener("click", () => activateMapState(code));
     shape.addEventListener("keydown", event => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
-      selectState(code);
+      activateMapState(code);
     });
     mapShapes.append(shape);
     shapes.set(code, shape);
@@ -587,7 +596,7 @@ function buildMap() {
     const text = svgElement("text", { x, y });
     text.textContent = code;
     label.append(text);
-    label.addEventListener("click", () => selectState(code));
+    label.addEventListener("click", () => activateMapState(code));
     mapLabels.append(label);
     labels.set(code, label);
   }
