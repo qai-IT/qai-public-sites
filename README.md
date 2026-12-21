@@ -7,7 +7,7 @@ This **public repository** hosts the approved map build and the static Plan Desk
 | Repository | Visibility | Purpose |
 | --- | --- | --- |
 | `qai-IT/qai-it.github.io` | **Public** | Serves the finished map and the Plan Desk demo. |
-| `qai-IT/us-modular-state-by-state-map` | **Private** | Holds the source code, editable regulatory spreadsheets, and maintenance instructions. |
+| `qai-IT/qai-us-modular-map` | **Private** | Holds the source code, editable regulatory spreadsheets, and maintenance instructions. |
 
 QAI staff update the private repository. An approved build is then copied here for publication.
 
