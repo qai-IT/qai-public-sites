@@ -1,18 +1,17 @@
-# QAI Modular Program Sites
+# QAI Public Sites
 
-**[Open the interactive map](https://qai-it.github.io/qai-us-modular-map/)**
+This repository hosts QAI’s public sites on GitHub Pages.
 
-This **public repository** hosts the approved map build and the static Plan Desk demo on GitHub Pages. QAI keeps the editable project files and development history private to protect its intellectual property while making the map available to clients.
+1. **[U.S. Modular State Map](https://qai-it.github.io/qai-us-modular-map/)** — An interactive map of state modular approval pathways, building codes, and agency contacts.
+2. **[QAI Plan Desk demo](https://qai-it.github.io/qai-plan-desk/)** — A browser demo of the modular plan review workflow using fictional plans.
 
-| Repository | Visibility | Purpose |
-| --- | --- | --- |
-| `qai-IT/qai-it.github.io` | **Public** | Serves the finished map and the Plan Desk demo. |
-| `qai-IT/qai-us-modular-map` | **Private** | Holds the source code, editable regulatory spreadsheets, and maintenance instructions. |
+## Publishing
 
-QAI staff update the private repository. An approved build is then copied here for publication.
+| Private source repository | Public folder |
+| --- | --- |
+| [QAI U.S. Modular Map](https://github.com/qai-IT/qai-us-modular-map) | `qai-us-modular-map/` |
+| [QAI Plan Desk](https://github.com/qai-IT/qai-plan-desk) | `qai-plan-desk/` |
 
-Developed by **Rahul Bajaj**, Technical Director, U.S. Modular Program, QAI Laboratories, Inc.
+QAI staff make changes in the private source repositories and publish approved builds to the corresponding folder here.
 
-## QAI Plan Desk
-
-[Open the Plan Desk demo](https://qai-it.github.io/qai-plan-desk/). It uses fictional plans and runs in the browser. Find the editable app and demo source in the private `qai-IT/qai-plan-desk` repository. Publish map builds to `qai-us-modular-map/` and Plan Desk demo builds to `qai-plan-desk/`.
+The map was developed by **Rahul Bajaj**, Technical Director, U.S. Modular Program, QAI Laboratories, Inc.
