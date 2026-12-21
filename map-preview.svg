@@ -130,8 +130,16 @@ kbd { display: grid; place-items: center; min-width: 20px; height: 22px; padding
 .source-list li + li { margin-top: 4px; }
 .service { display: grid; grid-template-columns: minmax(0,1fr) auto; }
 .service-detail { grid-column: 1 / -1; color: var(--muted); font-size: .875rem; }
+.regulator-contacts { display: grid; gap: 7px; }
+.regulator-contacts h3, .code-details h3 { font-size: 1.125rem; color: #004264; }
+.regulator-contacts p { margin: 0; color: var(--muted); font-size: .875rem; }
+.contact-card { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid #d9e8f4; border-radius: 7px; background: #f5faff; overflow-wrap: anywhere; }
+.contact-card h4 { margin: 0; color: var(--ink); font-size: .9375rem; }
+.contact-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 4px 0; font-size: .875rem; }
+.contact-card dt { font-weight: 650; }
+.contact-card dd { margin: 0; }
+.contact-sources { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8125rem; }
 .code-details { display: grid; gap: 8px; grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
-.code-details h3 { font-size: 1.125rem; color: #004264; }
 .code-details p { margin: 0; color: var(--muted); font-size: .875rem; }
 .code-details select { justify-self: start; min-height: 42px; max-width: 100%; background: white; color: var(--ink); border: 1px solid #9fbdcf; border-radius: 6px; padding: 5px 8px; }
 .code-groups { display: grid; gap: 6px; }
