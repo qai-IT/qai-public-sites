@@ -1,17 +1,27 @@
-import { statusNames as S, actionQueues } from './workflow.js';
+import { statusNames as S, actionQueues, calendarDate, performanceCounts } from './workflow.js';
 
 const people = {
   r1: 'QAI Reviewer 1', r2: 'QAI Reviewer 2', qa: 'QAI Technical Director',
   c1: 'Client 1', c2: 'Client 2',
 };
+const relativeDay = (offset) => {
+  const day = new Date();
+  day.setDate(day.getDate() + offset);
+  return calendarDate(day);
+};
 const records = [
-  { id: 'D-101', owner: 'c1', name: 'Client 1 Plan 1', model: 'C1-01', state: 'Iowa', reviewer: 'r1', status: S.assigned, area: 2400 },
-  { id: 'D-102', owner: 'c1', name: 'Client 1 Plan 2', model: 'C1-02', state: 'Washington', reviewer: 'r2', status: S.progress, area: 1800 },
-  { id: 'D-103', owner: 'c2', name: 'Client 2 Plan 1', model: 'C2-01', state: 'Virginia', reviewer: 'r1', status: S.created, area: 3600 },
+  { id: 'D-101', owner: 'c1', name: 'Client 1 Plan 1', model: 'C1-01', state: 'Iowa', reviewer: 'r1', status: S.assigned, area: 2400, due: relativeDay(3) },
+  { id: 'D-102', owner: 'c1', name: 'Client 1 Plan 2', model: 'C1-02', state: 'Washington', reviewer: 'r2', status: S.progress, area: 1800, due: relativeDay(-1) },
+  { id: 'D-103', owner: 'c2', name: 'Client 2 Plan 1', model: 'C2-01', state: 'Virginia', reviewer: 'r1', status: S.revised, area: 3600, due: relativeDay(2) },
   { id: 'D-104', owner: 'c2', name: 'Client 2 Plan 2', model: 'C2-02', state: 'New Mexico', reviewer: 'r2', status: S.approved, area: 800 },
 ].map((record) => ({
-  ...record, revision: 1, items: [], log: [{ label: 'Sample plan submitted', actor: record.owner }],
+  ...record, revision: ['D-102', 'D-103'].includes(record.id) ? 2 : 1, items: [], log: [{ label: 'Sample plan submitted', actor: record.owner }],
 }));
+const invoices = [
+  { plan: 'D-102', number: 'SAMPLE-102', fee: 300, status: 'Paid', date: relativeDay(-6), worked: 1.5, billed: 2 },
+  { plan: 'D-103', number: 'SAMPLE-103', fee: 300, status: 'Sent', date: relativeDay(-3), worked: 1.75, billed: 2 },
+  { plan: 'D-104', number: 'SAMPLE-104', fee: 450, status: 'Paid', date: relativeDay(-2), worked: 2.75, billed: 3 },
+];
 const app = document.querySelector('#demo');
 const dialog = document.querySelector('#demo-dialog');
 const persona = document.querySelector('#persona');
@@ -24,7 +34,11 @@ let toastTimer;
 
 const isClient = () => actor === 'c1' || actor === 'c2';
 const assigned = (plan) => actor === plan.reviewer;
-const page = () => ['dashboard', 'plans'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+const page = () => {
+  const route = location.hash.slice(1);
+  if (route === 'performance') return isClient() ? 'dashboard' : route;
+  return ['dashboard', 'plans', 'billing'].includes(route) ? route : 'home';
+};
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
@@ -44,7 +58,7 @@ function note(label) {
 
 function visible() {
   if (isClient()) return records.filter((plan) => plan.owner === actor);
-  if (page() === 'dashboard' && actor !== 'qa') return records.filter(assigned);
+  if (page() !== 'plans' && actor !== 'qa') return records.filter(assigned);
   return records;
 }
 
@@ -61,11 +75,48 @@ function actions(plan) {
 
 function renderHome() {
   return `<section class="welcome"><div class="welcome-content">
+    <span class="beta-label">BETA</span>
     <h1>Welcome to QAI Plan Desk</h1>
-    <p>Try the modular plan review workflow. Start an assigned review, enter deviations, then switch to the client to respond.</p>
+    <p>Explore modular plan review, from submissions and deviations to billing and reviewer workload.</p>
     <div class="welcome-actions"><a class="primary" href="#dashboard">Open Dashboard →</a>
       <a class="secondary" href="https://qai-it.github.io/qai-public-sites/qai-us-modular-map/">U.S. modular approvals map</a></div>
   </div></section>`;
+}
+
+const fees = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const dayLabel = (value) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value + 'T12:00:00'));
+
+function renderInvoices(plans, internal) {
+  const entries = invoices.flatMap((invoice) => {
+    const plan = plans.find(({ id }) => id === invoice.plan);
+    return plan ? [{ ...invoice, name: plan.name }] : [];
+  });
+  return `<section class="panel section"><h2>${internal ? 'Invoice history' : 'My invoices'}</h2>
+    ${entries.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>Invoice</th><th>Plan</th><th>Status</th><th>Review fee</th><th>Recorded</th>${internal ? '<th>Hours worked</th><th>Hours billed</th>' : ''}</tr></thead>
+      <tbody>${entries.map((entry) => `<tr><td>${entry.number}</td><td>${escape(entry.name)}</td><td>${entry.status}</td><td>${fees.format(entry.fee)}</td><td>${dayLabel(entry.date)}</td>
+        ${internal ? '<td>' + entry.worked + '</td><td>' + entry.billed + '</td>' : ''}</tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted">No sample invoices for this view.</p>'}
+  </section>`;
+}
+
+function renderBilling() {
+  return '<div class="page-heading plans-heading"><h1>Billing</h1></div>' + renderInvoices(visible(), !isClient());
+}
+
+function renderPerformance() {
+  const metrics = [['qai','Awaiting QAI action'],['client','Awaiting client action'],['overdue','Overdue reviews'],['completed','Plans completed']];
+  const today = calendarDate();
+  const counts = performanceCounts(visible(), today);
+  return `<div class="page-heading plans-heading"><div><h1>Performance</h1>
+    <p class="muted performance-scope">${actor === 'qa' ? 'QAI plan workload across reviewers' : 'Your assigned plan workload'}</p></div></div>
+    <dl class="metric-cards">${metrics.map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + counts[key] + '</dd></div>').join('')}</dl>
+    ${actor === 'qa' ? `<section class="panel section"><h2>By reviewer</h2><div class="table-wrap"><table>
+      <thead><tr><th>Reviewer</th>${metrics.map(([,label])=>'<th>'+label+'</th>').join('')}</tr></thead>
+      <tbody>${['r1','r2'].map((id) => {
+        const row = performanceCounts(records.filter((plan) => plan.reviewer === id), today);
+        return '<tr><td>' + people[id] + '</td>' + metrics.map(([key]) => '<td>' + row[key] + '</td>').join('') + '</tr>';
+      }).join('')}</tbody></table></div></section>` : ''}`;
 }
 
 function renderList() {
@@ -106,6 +157,7 @@ function renderPlan(plan) {
       <section class="panel section"><h2>Activity</h2><ol class="timeline">${plan.log.slice().reverse().map((event) => '<li><strong>' +
         escape(event.label) + '</strong><small>' + people[event.actor] + '</small></li>').join('')}</ol></section>
       <section class="panel section demo-attachment"><h2>Attachments</h2><a href="./sample-plan.pdf" target="_blank" rel="noopener noreferrer">Open sample plan PDF ↗</a></section>
+      ${renderInvoices([plan], !isClient())}
     </div></div>`}`;
 }
 
@@ -129,12 +181,16 @@ function renderReport(plan) {
 
 function render() {
   const view = page();
+  document.querySelector('#beta-account').hidden = view === 'home';
   for (const link of document.querySelectorAll('[data-nav]')) {
+    if (link.dataset.nav === 'performance') link.hidden = isClient();
     if (link.dataset.nav === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  app.innerHTML = '<p class="demo-notice"><strong>Interactive demo</strong> · Fictional plans. Changes reset when you reload.</p>' +
-    (view === 'home' ? renderHome() : selected ? renderPlan(selected) : renderList());
+  app.innerHTML = view === 'home'
+    ? renderHome()
+    : '<p class="demo-notice"><strong>Beta</strong> · Sample data. Changes reset when you reload.</p>' +
+      (view === 'billing' ? renderBilling() : view === 'performance' ? renderPerformance() : selected ? renderPlan(selected) : renderList());
 }
 
 function move(plan, status) {

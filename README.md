@@ -3,7 +3,7 @@
 This repository hosts QAI’s public sites on GitHub Pages.
 
 1. **[U.S. Modular State Map](https://qai-it.github.io/qai-public-sites/qai-us-modular-map/)** — An interactive map of state modular approval pathways, building codes, and agency contacts.
-2. **[QAI Plan Desk demo](https://qai-it.github.io/qai-public-sites/qai-plan-desk/)** — A browser demo of the modular plan review workflow using fictional plans.
+2. **[QAI Plan Desk Beta](https://qai-it.github.io/qai-public-sites/qai-plan-desk/)** — Try modular plan review, billing, and performance with sample projects.
 
 ## Publishing
 
