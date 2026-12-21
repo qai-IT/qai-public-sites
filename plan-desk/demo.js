@@ -64,7 +64,7 @@ function renderHome() {
     <h1>Welcome to QAI Plan Desk</h1>
     <p>Try the modular plan review workflow. Start an assigned review, enter deviations, then switch to the client to respond.</p>
     <div class="welcome-actions"><a class="primary" href="#dashboard">Open Dashboard →</a>
-      <a class="secondary" href="https://qai-it.github.io/us-modular-map/">U.S. modular approvals map</a></div>
+      <a class="secondary" href="https://qai-it.github.io/qai-public-sites/">U.S. modular approvals map</a></div>
   </div></section>`;
 }
 
