@@ -1,17 +1,17 @@
 # QAI Public Sites
 
-This repository hosts QAI’s public sites on GitHub Pages.
+This repository hosts the U.S. Modular State Map and QAI’s public directory on GitHub Pages. The directory also links to QAI Plan Desk on Railway.
 
 1. **[U.S. Modular State Map](https://qai-it.github.io/qai-public-sites/qai-us-modular-map/)** — An interactive map of state modular approval pathways, building codes, and agency contacts.
-2. **[QAI Plan Desk Beta](https://qai-it.github.io/qai-public-sites/qai-plan-desk/)** — Try modular plan review, billing, and performance with sample projects.
+2. **[QAI Plan Desk](https://qai-plan-desk-production.up.railway.app/)** — Submit modular plans, track reviews, and view billing. Sign in with a QAI invitation.
 
 ## Publishing
 
-| Private source repository | Public folder |
+| Private source repository | Published location |
 | --- | --- |
 | [QAI U.S. Modular Map](https://github.com/qai-IT/qai-us-modular-map) | `qai-us-modular-map/` |
-| [QAI Plan Desk](https://github.com/qai-IT/qai-plan-desk) | `qai-plan-desk/` |
+| [QAI Plan Desk](https://github.com/qai-IT/qai-plan-desk) | [Railway](https://qai-plan-desk-production.up.railway.app/) |
 
-QAI staff make changes in the private source repositories and publish approved builds to the corresponding folder here.
+Publish approved map builds to `qai-us-modular-map/`. Railway deploys Plan Desk from the private Plan Desk repository. The former `qai-plan-desk/` address forwards visitors to Railway.
 
 The map was developed by **Rahul Bajaj**, Technical Director, U.S. Modular Program, QAI Laboratories, Inc.
