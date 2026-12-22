@@ -156,6 +156,9 @@ dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .timeline li > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .timeline time { white-space: nowrap; font-size: .79rem; color: var(--muted); }
 .timeline small { margin-top: 3px; }
+.activity-cancel { margin-top: 8px; }
+.user-email-status { margin-bottom: 12px; }
+.user-invitations { margin-top: 16px; }
 .note { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 5px; line-height: 1.5; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
 .compact { font-size: .84rem; min-height: 34px; padding: 6px 9px; text-decoration: none; }

@@ -1,4 +1,6 @@
-import { statusNames as S, actionQueues, calendarDate, performanceCounts } from './workflow.js';
+import {
+  statusNames as S, actionQueues, calendarDate, performanceCounts, statusActions, canReviewPlan, draftReviewStatuses,
+} from './workflow.js';
 
 const people = {
   r1: 'QAI Reviewer 1', r2: 'QAI Reviewer 2', qa: 'QAI Technical Director',
@@ -34,6 +36,9 @@ let toastTimer;
 
 const isClient = () => actor === 'c1' || actor === 'c2';
 const assigned = (plan) => actor === plan.reviewer;
+const role = () => actor === 'qa' ? 'qa' : isClient() ? 'client' : 'reviewer';
+const mayReview = (plan) => canReviewPlan({ id: actor, role: role() }, plan) && !plan.hold_at;
+const canDraft = (plan) => mayReview(plan) && draftReviewStatuses.includes(plan.status);
 const page = () => {
   const route = location.hash.slice(1);
   if (route === 'performance') return isClient() ? 'dashboard' : route;
@@ -63,14 +68,14 @@ function visible() {
 }
 
 function actions(plan) {
-  if (actor === 'qa' && plan.status === S.created) return [['assign', 'Assign reviewer']];
-  if (actor === 'qa' && plan.status === S.approved) return [['complete', 'Mark approved plan complete']];
-  if (assigned(plan) && [S.assigned, S.revised].includes(plan.status)) return [['start', 'Start review']];
-  if (assigned(plan) && plan.status === S.progress) {
-    return plan.items.some((item) => !item.done) ? [['deviate', 'Deviate Plan']] : [['approve', 'Approve plan']];
-  }
-  if (actor === plan.owner && plan.status === S.deviated) return [['revise', 'Submit sample revision']];
-  return [];
+  const labels = {
+    assign: 'Assign reviewer', intake: 'Request information', start: 'Start review',
+    deviate: 'Deviate plan', approve: 'Approve plan', revise: 'Submit sample revision',
+    stamp: 'Record stamped package', finish: 'Mark complete', hold: 'Put plan on hold',
+    resume: 'Resume plan', cancel: 'Cancel plan',
+  };
+  return statusActions(role(), plan, actor === 'qa' || actor === plan.owner || assigned(plan))
+    .map((action) => [action, labels[action]]);
 }
 
 function renderHome() {
@@ -122,19 +127,20 @@ function renderPerformance() {
 function renderList() {
   const all = visible();
   const dashboard = page() === 'dashboard';
-  const recordsShown = dashboard && queue !== 'all' ? all.filter((plan) => actionQueues[queue].includes(plan.status)) : all;
+  const inQueue = (plan, key) => !plan.hold_at && actionQueues[key].includes(plan.status);
+  const recordsShown = dashboard && queue !== 'all' ? all.filter((plan) => inQueue(plan, queue)) : all;
   const tabs = [['qai', 'Awaiting QAI Action'], ['client', 'Awaiting Client Action']];
   return `<div class="page-heading plans-heading"><h1>${dashboard ? 'Dashboard' : 'Plans'}</h1>
     ${isClient() ? '<button class="primary" data-action="new">+ Submit sample plan</button>' : ''}</div>
     ${dashboard ? `<div class="dashboard-toolbar"><div class="queue-tabs" role="group" aria-label="Who acts next">
       ${tabs.map(([id, label]) => '<button class="queue-tab" data-queue="' + id + '" aria-pressed="' + (queue === id) + '">' +
-        label + ' <span>' + all.filter((p) => actionQueues[id].includes(p.status)).length + '</span></button>').join('')}
+        label + ' <span>' + all.filter((p) => inQueue(p, id)).length + '</span></button>').join('')}
       </div><button class="text-button all-plans" data-queue="all" aria-pressed="${queue === 'all'}">All plans (${all.length})</button></div>` : ''}
     <section class="panel">
     ${recordsShown.length ? `<div class="table-wrap"><table>
       <thead><tr><th>Plan</th><th>Organization</th><th>Jurisdiction</th><th>Status</th><th>Assigned reviewer</th></tr></thead>
       <tbody>${recordsShown.map((p) => `<tr><td><button class="project-link" data-plan="${p.id}">${escape(p.name)}</button><small>${p.id} · ${escape(p.model)}</small></td>
-        <td>${people[p.owner]}</td><td>${escape(p.state)}</td><td>${badge(p.status)}</td><td>${people[p.reviewer] || 'Unassigned'}</td></tr>`).join('')}</tbody>
+        <td>${people[p.owner]}</td><td>${escape(p.state)}</td><td>${badge(p.hold_at ? 'On Hold' : p.status)}</td><td>${people[p.reviewer] || 'Unassigned'}</td></tr>`).join('')}</tbody>
     </table></div>` : '<p class="empty">No sample plans in this queue.</p>'}
     </section>
     ${actor === 'r1' && dashboard ? '<section class="panel demo-guide"><h2>Try a review</h2><p>Open Client 1 Plan 1, start the review, and add a deviation. After issuing it, switch to Client 1 at the top.</p></section>' : ''}`;
@@ -142,17 +148,18 @@ function renderList() {
 
 function renderPlan(plan) {
   const available = actions(plan);
-  const canOpenReport = plan.status === S.progress || plan.items.length;
-  const statusButtons = available.map(([action, label]) => '<button class="primary" data-action="' + action + '">' + label + '</button>').join('');
-  const reportButton = canOpenReport && !report ? '<button class="secondary" data-action="report">View deviation report</button>' : '';
+  const canOpenReport = canDraft(plan) || plan.items.length;
+  const statusButton = available.length ? '<button class="primary" data-action="update-status">Update Status</button>' : '';
+  const reportButton = canOpenReport && !report ? '<button class="secondary" data-action="report">' +
+    (canDraft(plan) ? 'Open review' : 'View deviation report') + '</button>' : '';
   const details = `<section class="panel section"><h2>Project details</h2><dl>
     <div><dt>Organization</dt><dd>${people[plan.owner]}</dd></div><div><dt>Jurisdiction</dt><dd>${escape(plan.state)}</dd></div>
     <div><dt>Floor area</dt><dd>${plan.area.toLocaleString('en-US')} sq ft</dd></div><div><dt>Reviewer</dt><dd>${people[plan.reviewer] || 'Unassigned'}</dd></div>
     </dl></section>`;
   return `<button class="text-button back" data-action="back">${report ? '← Back to plan' : '← Back to plans'}</button>
     <div class="page-heading detail-heading"><div><div class="project-number">${plan.id} · REVISION ${plan.revision}</div>
-      <h1>${report ? 'Deviation report' : escape(plan.name)}</h1><div class="detail-status">${badge(plan.status)}</div></div>
-      <div class="demo-actions">${reportButton}${statusButtons}</div></div>
+      <h1>${report ? 'Deviation report' : escape(plan.name)}</h1><div class="detail-status">${badge(plan.hold_at ? 'On Hold' : plan.status)}</div></div>
+      <div class="demo-actions">${reportButton}${statusButton}</div></div>
     ${report ? renderReport(plan) : `<div class="detail-grid">${details}<div class="demo-panel-stack">
       <section class="panel section"><h2>Activity</h2><ol class="timeline">${plan.log.slice().reverse().map((event) => '<li><strong>' +
         escape(event.label) + '</strong><small>' + people[event.actor] + '</small></li>').join('')}</ol></section>
@@ -162,13 +169,14 @@ function renderPlan(plan) {
 }
 
 function renderReport(plan) {
-  const editable = assigned(plan) && plan.status === S.progress;
+  const editable = canDraft(plan);
+  const canResolve = editable || (mayReview(plan) && plan.status === S.deviated);
   return `<div class="deviation-work ${editable ? '' : 'read-only'}"><section class="panel section">
     <h2>Deviation items</h2>
     ${plan.items.length ? `<ol class="deviation-list">${plan.items.map((item, index) => `<li class="${item.done ? 'deviation-done' : 'deviation-open'}">
       <header><strong>Item ${index + 1} · ${escape(item.page)}</strong><span class="deviation-status">${item.done ? 'Complete' : 'Open'}</span></header>
       <small>${escape(item.code)} · ${escape(item.section)}</small><p class="note">${escape(item.text)}</p>
-      ${editable ? '<div class="deviation-actions"><button class="text-button" data-item="' + index + '">' + (item.done ? 'Reopen' : 'Mark complete') + '</button></div>' : ''}</li>`).join('')}</ol>`
+      ${canResolve ? '<div class="deviation-actions"><button class="text-button" data-item="' + index + '">' + (item.done ? 'Reopen' : 'Mark complete') + '</button></div>' : ''}</li>`).join('')}</ol>`
       : '<p class="muted">No deviation items yet.</p>'}
     </section>${editable ? `<section class="panel section"><h2>Add a sample deviation</h2><form id="demo-deviation">
       <label>Page or sheet<input name="page" required maxlength="40" placeholder="A-203"></label>
@@ -233,27 +241,79 @@ function act(action) {
   const plan = selected;
   if (!plan) return;
   if (action === 'report') { report = true; render(); return; }
-  if (!actions(plan).some(([key]) => key === action)) return;
+  const options = actions(plan);
+  if (action === 'update-status' && options.length) {
+    ask('Update Status', '<label>Next step<select name="action" required><option value="">Choose the next step</option>' +
+      options.map(([key, label]) => '<option value="' + key + '">' + label + '</option>').join('') +
+      '</select></label>', 'Continue', (form) => act(form.get('action')));
+    return;
+  }
+  if (!options.some(([key]) => key === action)) return;
   switch (action) {
     case 'assign':
       ask('Assign reviewer', '<label>Reviewer<select name="reviewer"><option value="r1">QAI Reviewer 1</option><option value="r2">QAI Reviewer 2</option></select></label>', 'Assign review',
-        (form) => { plan.reviewer = form.get('reviewer'); move(plan, S.assigned); });
+        (form) => { plan.reviewer = form.get('reviewer'); move(plan, plan.status === S.created ? S.assigned : plan.status); });
+      break;
+    case 'intake':
+      ask('Request information', '<label>What is missing?<textarea name="note" required maxlength="300"></textarea></label>',
+        'Request information', (form) => {
+          plan.log.push({ label: form.get('note'), actor });
+          move(plan, S.info);
+        });
       break;
     case 'start':
       move(plan, S.progress);
       break;
     case 'deviate':
+      if (!plan.items.some((item) => !item.done)) {
+        report = true;
+        render();
+        note('Add a deviation item before issuing the report.');
+        break;
+      }
       ask('Issue deviation report', '<p>The client can respond to the sample deviations after you issue the report.</p>', 'Deviate Plan', () => move(plan, S.deviated));
       break;
     case 'revise':
       ask('Submit sample revision', '<label>Response<textarea name="note" rows="3" maxlength="300" required placeholder="Updated the sample drawing."></textarea></label>', 'Submit revision',
-        (form) => { plan.revision++; plan.log.push({ label: String(form.get('note')).trim(), actor }); report = false; move(plan, S.revised); });
+        (form) => {
+          plan.revision++;
+          plan.log.push({ label: String(form.get('note')).trim(), actor });
+          report = false;
+          move(plan, plan.reviewer || plan.status === S.deviated ? S.revised : S.created);
+        });
       break;
     case 'approve':
-      move(plan, S.approved);
+      ask('Approve plan', '<label class="check-row"><input type="checkbox" required><span>I reviewed the sample plan.</span></label>' +
+        (plan.items.some((item) => !item.done)
+          ? '<label>How were the open items resolved?<textarea name="resolution" required maxlength="300"></textarea></label>' : ''),
+      'Approve, awaiting stamp', (form) => {
+        const resolution = form.get('resolution');
+        if (resolution) {
+          for (const item of plan.items) item.done = true;
+          plan.log.push({ label: 'Deviations resolved: ' + resolution, actor });
+        }
+        move(plan, S.approved);
+      });
       break;
-    case 'complete':
+    case 'stamp':
+      ask('Record sample stamped package', '<label>Outcome<select name="outcome"><option value="complete">Approved Plan Complete</option>' +
+        '<option value="sent">Approved, Sent to State</option></select></label>', 'Record stamped package',
+      (form) => move(plan, form.get('outcome') === 'sent' ? S.sent : S.complete));
+      break;
+    case 'finish':
       move(plan, S.complete);
+      break;
+    case 'hold':
+    case 'resume':
+      plan.hold_at = action === 'hold';
+      plan.log.push({ label: plan.hold_at ? 'Plan put on hold' : 'Plan resumed', actor });
+      render();
+      break;
+    case 'cancel':
+      ask('Cancel plan', '<p>Cancel this sample plan?</p>', 'Cancel plan', () => {
+        plan.hold_at = false;
+        move(plan, S.cancelled);
+      });
       break;
   }
 }
@@ -268,14 +328,15 @@ app.addEventListener('click', (event) => {
     render();
   }
   if (button.dataset.action) act(button.dataset.action);
-  if (button.hasAttribute('data-item') && selected && assigned(selected) && selected.status === S.progress) {
+  if (button.hasAttribute('data-item') && selected && mayReview(selected) &&
+    (canDraft(selected) || selected.status === S.deviated)) {
     const item = selected.items[Number(button.dataset.item)];
     item.done = !item.done;
     render();
   }
 });
 app.addEventListener('submit', (event) => {
-  if (event.target.id !== 'demo-deviation' || !selected || !assigned(selected) || selected.status !== S.progress) return;
+  if (event.target.id !== 'demo-deviation' || !selected || !canDraft(selected)) return;
   event.preventDefault();
   const data = Object.fromEntries([...new FormData(event.target)].map(([key, value]) => [key, value.trim()]));
   if (Object.values(data).some((value) => !value)) return note('Complete each deviation field.');
