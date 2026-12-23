@@ -128,13 +128,17 @@ kbd { display: grid; place-items: center; min-width: 20px; height: 22px; padding
 .sources { border-top: 1px solid var(--line); padding-top: 10px; }
 .source-list { margin: 5px 0 0; padding-left: 17px; color: #005b87; font-size: .875rem; }
 .source-list li + li { margin-top: 4px; }
+.state-guidance { padding: 10px 13px; background: #f1f7f5; border-radius: 8px; }
+.state-guidance p { margin: 6px 0 0; line-height: 1.5; }
 .service { display: grid; grid-template-columns: minmax(0,1fr) auto; }
 .service-detail { grid-column: 1 / -1; color: var(--muted); font-size: .875rem; }
 .regulator-contacts { display: grid; gap: 7px; }
 .regulator-contacts h3, .code-details h3 { font-size: 1.125rem; color: #004264; }
 .regulator-contacts p { margin: 0; color: var(--muted); font-size: .875rem; }
-.contact-card { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid #d9e8f4; border-radius: 7px; background: #f5faff; overflow-wrap: anywhere; }
-.contact-card h4 { margin: 0; color: var(--ink); font-size: .9375rem; }
+.contact-card { border: 1px solid #d9e8f4; border-radius: 7px; background: #f5faff; overflow-wrap: anywhere; }
+.contact-card summary { cursor: pointer; padding: 9px 12px; color: #004264; font-size: .9375rem; }
+.contact-title { display: block; padding-left: 1rem; font-size: .8125rem; color: var(--muted); }
+.contact-content { display: grid; gap: 3px; padding: 0 12px 10px; }
 .contact-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 4px 0; font-size: .875rem; }
 .contact-card dt { font-weight: 650; }
 .contact-card dd { margin: 0; }
