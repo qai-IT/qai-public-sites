@@ -10,7 +10,7 @@ This repository hosts the U.S. Modular State Map and QAI’s public directory on
 | Private source repository | Published location |
 | --- | --- |
 | [QAI U.S. Modular Map](https://github.com/qai-IT/qai-us-modular-map) | `qai-us-modular-map/` |
-| [QAI Modular Connect](https://github.com/qai-IT/qai-plan-desk) | [Railway](https://qai-modular-connect.up.railway.app/) |
+| [QAI Modular Connect](https://github.com/qai-IT/qai-modular-connect) | [Railway](https://qai-modular-connect.up.railway.app/) |
 
 Publish approved map builds to `qai-us-modular-map/`. Railway deploys QAI Modular Connect from the existing private portal repository. The former `qai-plan-desk/` address forwards visitors to Railway.
 
