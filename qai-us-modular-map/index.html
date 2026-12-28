@@ -491,7 +491,7 @@ function qaiRoute(code) {
     upcoming: "Approved, effective later"
   };
   if (activeQai(code) || status === "upcoming") {
-    return { ...routes.qai.approved, label: labels[status], marker: status === "upcoming" ? "SOON" : "" };
+    return { ...routes.qai.approved, label: labels[status], marker: "" };
   }
   return { ...routes.qai[status], marker: "" };
 }
@@ -553,7 +553,7 @@ function buildLegend(mode) {
     return item;
   }));
   document.querySelector("#legend-note").textContent = mode === "qai"
-    ? "Green: confirmed approvals, including future terms marked SOON. Amber: application submitted, not approved. Grey: no third-party route identified; confirm with the applicable AHJ."
+    ? "Green: confirmed approvals, including approvals with future effective dates shown in the state details. Amber: application submitted, not approved. Grey: no third-party route identified; confirm with the applicable AHJ."
     : "AHJ / confirm: local or applicable authority having jurisdiction. Green-hatched states have specific conditions; select a state for the full scope.";
 }
 
