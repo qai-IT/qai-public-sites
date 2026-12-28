@@ -249,11 +249,14 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 18px 0 25px; co
   --qai-upcoming: #f2c76a;
   --qai-none: #e2eaf0;
 }
-.contact-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #e8f4fb; border: 1px solid #c9e1f1; border-radius: 10px; padding: 12px 16px; margin: 0 0 15px; color: #16415d; }
+.contact-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: #e8f4fb; border: 1px solid #c9e1f1; border-radius: 10px; padding: 12px 16px; margin: 0 0 15px; color: #16415d; }
 .contact-banner strong { font-size: 1rem; }
 .contact-banner p { font-size: .875rem; margin: 2px 0 0; color: #305873; }
 .contact-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; text-decoration: none; padding: 8px 13px; background: #004264; color: white; font-weight: 650; border-radius: 7px; white-space: nowrap; }
 .contact-button:hover { background: #075c82; }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.connect-button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 7px 12px; border: 1px solid #98bcd1; border-radius: 7px; color: #004264; background: white; font-weight: 650; text-decoration: none; }
+.connect-button:hover { background: #f4faff; border-color: #4f7d99; }
 .state-shape[data-color="qai-both"] { fill: var(--qai-both); }
 .state-shape[data-color="qai-plan"] { fill: var(--qai-plan); }
 .state-shape[data-color="qai-plant"] { fill: var(--qai-plant); }
@@ -322,7 +325,16 @@ tbody th { width: 23%; }
       </div>
       <div class="coverage"><span>50 states and D.C.</span><time datetime="2026-12-28">Last updated · Dec 28, 2026</time></div>
     </section>
-    <section class="contact-banner" aria-label="Contact QAI about modular services"><div><strong>Need help getting your modular project approved?</strong><p>QAI works with manufacturers, dealers, design teams and project owners on U.S. modular compliance, plan review and factory inspections.</p></div><a href="mailto:rbajaj@qai.org?subject=U.S.%20Modular%20Services" class="contact-button">Contact QAI Modular <span aria-hidden="true">↗</span></a></section>
+    <section class="contact-banner" aria-labelledby="contact-title">
+      <div>
+        <strong id="contact-title">Need help getting your modular project approved?</strong>
+        <p>Talk with QAI about state requirements, plan review, and factory inspections.</p>
+      </div>
+      <div class="contact-actions">
+        <a href="mailto:rbajaj@qai.org?subject=U.S.%20Modular%20Services" class="contact-button">Contact QAI Modular</a>
+        <a href="https://qai-modular-connect.up.railway.app/" target="_blank" rel="noopener" class="connect-button">Explore Modular Connect <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
     <section class="workspace" id="map-section" aria-label="State map and program details">
       <div class="surface map-card">
         <div class="map-toolbar">
