@@ -222,40 +222,40 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 18px 0 25px; co
 
 /* QAI service coverage and scope-aware regulatory layers */
 :root {
-  --qai-both: #146344;
-  --qai-plan: #2258a2;
-  --qai-plant: #128075;
-  --qai-upcoming: #f2c76a;
-  --qai-none: #e2eaf0;
+  --qai-approved: #168349;
+  --qai-pending: #f3bd30;
+  --qai-none: #303c45;
+  --qai-no-third: #cbd2d7;
 }
-.contact-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; background: #e8f4fb; border: 1px solid #c9e1f1; border-radius: 10px; padding: 12px 16px; margin: 0 0 15px; color: #16415d; }
+.contact-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #e8f4fb; border: 1px solid #c9e1f1; border-radius: 10px; padding: 12px 16px; margin: 0 0 15px; color: #16415d; }
 .contact-banner strong { font-size: 1rem; }
 .contact-banner p { font-size: .875rem; margin: 2px 0 0; color: #305873; }
 .contact-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; text-decoration: none; padding: 8px 13px; background: #004264; color: white; font-weight: 650; border-radius: 7px; white-space: nowrap; }
 .contact-button:hover { background: #075c82; }
-.contact-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.connect-button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 7px 12px; border: 1px solid #98bcd1; border-radius: 7px; color: #004264; background: white; font-weight: 650; text-decoration: none; }
-.connect-button:hover { background: #f4faff; border-color: #4f7d99; }
-.state-shape[data-color="qai-both"] { fill: var(--qai-both); }
-.state-shape[data-color="qai-plan"] { fill: var(--qai-plan); }
-.state-shape[data-color="qai-plant"] { fill: var(--qai-plant); }
-.state-shape[data-color="qai-upcoming"] { fill: var(--qai-upcoming); }
+.state-shape[data-color="qai-approved"] { fill: var(--qai-approved); }
+.state-shape[data-color="qai-pending"] { fill: var(--qai-pending); }
 .state-shape[data-color="qai-none"] { fill: var(--qai-none); }
-.state-label[data-color="qai-both"] text, .state-label[data-color="qai-plan"] text, .state-label[data-color="qai-plant"] text { fill: white; }
+.state-shape[data-color="qai-no-third"] { fill: var(--qai-no-third); }
+.state-label[data-color="qai-approved"] text, .state-label[data-color="qai-none"] text { fill: white; }
 .state-label .scope-marker { font: 750 10px "Segoe UI", sans-serif; letter-spacing: .02em; }
 .state-label.has-marker text:first-of-type { font-size: 14px; }
-.state-label[data-color="qai-both"] .callout ~ text, .state-label[data-color="qai-plan"] .callout ~ text, .state-label[data-color="qai-plant"] .callout ~ text { fill: #14334b; }
-.swatch.qai-both { background: var(--qai-both); }
-.swatch.qai-plan { background: var(--qai-plan); }
-.swatch.qai-plant { background: var(--qai-plant); }
-.swatch.qai-upcoming { background: var(--qai-upcoming); }
+.state-label[data-color="qai-approved"] .callout, .state-label[data-color="qai-none"] .callout, .state-label[data-color="qai-pending"] .callout, .state-label[data-color="qai-no-third"] .callout { stroke: #8aa9bf; }
+.state-label[data-color="qai-approved"] .callout { fill: var(--qai-approved); }
+.state-label[data-color="qai-none"] .callout { fill: var(--qai-none); }
+.state-label[data-color="qai-pending"] .callout { fill: var(--qai-pending); }
+.state-label[data-color="qai-no-third"] .callout { fill: var(--qai-no-third); }
+.state-label[data-color="qai-approved"] .callout ~ text, .state-label[data-color="qai-none"] .callout ~ text { fill: white; }
+.state-label.is-selected[data-color^="qai-"] .callout { stroke: #00a6d9; stroke-width: 2; }
+.state-shape.is-selected[data-color^="qai-"], .state-shape[data-color^="qai-"]:focus-visible { stroke: #00a6d9; stroke-width: 2.8; }
+.swatch.qai-approved { background: var(--qai-approved); }
+.swatch.qai-pending { background: var(--qai-pending); }
 .swatch.qai-none { background: var(--qai-none); }
+.swatch.qai-no-third { background: var(--qai-no-third); }
 .legend-note { margin: 5px 0 0; font-size: .75rem; color: var(--muted); }
-.tag.qai-both { background: #d9eee2; color: #145637; }
-.tag.qai-plan { background: #dbeefa; color: #165d88; }
-.tag.qai-plant { background: #e0f2ed; color: #1c6653; }
-.tag.qai-upcoming { background: #fff2cc; color: #805303; }
-.tag.qai-none { background: #edf1f5; color: #536677; }
+.tag.qai-approved { background: #d9eee2; color: #145637; }
+.tag.qai-pending { background: #fce5a2; color: #704805; }
+.tag.qai-none { background: #e4e8eb; color: #303c45; }
+.tag.qai-no-third { background: #f1f3f5; color: #52616d; }
 .tag { white-space: normal; }
 .qai-section { background: #f0f8fc; border: 1px solid #d2e6f2; padding: 12px; border-radius: 9px; grid-column: 1 / -1; }
 .qai-section h3, .overview-list h3 { font-size: .9rem; margin: 0 0 5px; }
@@ -277,6 +277,24 @@ tbody th { width: 23%; }
   .contact-banner .contact-button { align-self: flex-start; }
   .table-wrap table { min-width: 580px; }
   .overview-list .state-link { flex: 1 1 auto; }
+}
+
+.contact-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.contact-banner .contact-actions { flex-shrink: 0; justify-content: flex-end; }
+.connect-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 8px 13px; gap: 7px; border-radius: 7px; border: 1px solid #004264; color: #004264; font-weight: 650; background: white; text-decoration: none; white-space: nowrap; }
+.connect-button:hover { background: #d9eaf6; }
+.qai-section .connect-button { font-size: .8125rem; min-height: 34px; margin-top: 3px; }
+.pending-overview { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 9px 0; }
+.pending-overview summary { cursor: pointer; color: #284e68; font-weight: 650; font-size: .875rem; }
+.pending-overview .overview-list { margin-top: 6px; }
+@media (max-width: 950px) {
+  .contact-banner { flex-wrap: wrap; }
+  .contact-banner .contact-actions { justify-content: flex-start; }
+}
+@media (max-width: 570px) {
+  .contact-actions { align-items: stretch; }
+  .contact-banner .contact-actions { width: 100%; }
+  .contact-actions a { flex: 1 1 100%; white-space: normal; }
 }
 ]]></style>
   <defs>
