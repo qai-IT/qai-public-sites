@@ -68,14 +68,16 @@ kbd { display: grid; place-items: center; min-width: 20px; height: 22px; padding
 .map-caption, .map-attribution { color: #42607a; font-size: .75rem; }
 .map-controls { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 8px; }
 .map-caption { margin: 0; font-weight: 650; }
-.map-summary { min-width: 0; color: #004264; }
-.map-summary > strong { display: block; font-size: 1rem; }
-.map-summary-routes { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 2px 0 0; }
-.map-summary-routes > div { display: flex; align-items: center; gap: 4px; font-size: .75rem; }
-.map-summary-routes dt { font-weight: 650; }
-.map-summary-routes dd { margin: 0; }
-.map-summary-routes .tag { font-size: .75rem; padding: 2px 5px; }
-.map-actions { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 5px; }
+.map-controls:has(.map-summary:not([hidden])) { align-items: flex-start; padding-block: 4px 6px; }
+.map-summary { flex: 1 1 auto; min-width: 0; color: #004264; }
+.map-summary > strong { display: block; font-size: 1.0625rem; line-height: 1.25; }
+.map-summary-routes { display: grid; gap: 5px; margin: 6px 0 0; }
+.map-summary-routes > div { display: grid; grid-template-columns: 7.4rem minmax(0, 1fr); align-items: center; gap: 8px; font-size: .8125rem; }
+.map-summary-routes dt { font-weight: 650; line-height: 1.35; }
+.map-summary-routes dd { margin: 0; min-width: 0; }
+.map-summary-routes .tag { font-size: .75rem; padding: 3px 6px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.map-actions { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 5px; flex: 0 0 auto; }
+.map-controls:has(.map-summary:not([hidden])) .map-actions { flex-direction: column; align-items: stretch; }
 .map-reset, .map-details-link { min-height: 34px; color: #004264; background: white; border: 1px solid #b2d7ee; border-radius: 7px; padding: 4px 8px; font-size: .8125rem; white-space: nowrap; }
 .map-details-link { color: white; background: #004264; border-color: #004264; }
 .map-reset:disabled { color: #506579; border-color: #dbe5ed; cursor: default; }
@@ -201,8 +203,9 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 18px 0 25px; co
   .map-view { padding: 8px 8px 22px; }
   .map-controls { min-height: 70px; }
   .map-actions { flex-direction: column; align-items: stretch; }
-  .map-summary-routes { display: grid; }
-  .map-summary-routes > div { flex-wrap: wrap; column-gap: 3px; row-gap: 0; }
+  .map-controls:has(.map-summary:not([hidden])) { flex-direction: column; align-items: stretch; gap: 8px; }
+  .map-controls:has(.map-summary:not([hidden])) .map-actions { flex-direction: row; justify-content: end; align-items: center; }
+  .map-summary-routes > div { grid-template-columns: 7.1rem minmax(0, 1fr); gap: 6px; }
   .legend { flex-direction: column; gap: 4px; padding: 10px; }
   .detail-body { grid-template-columns: 1fr; }
   .service-list { grid-row: auto; }
@@ -223,7 +226,7 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 18px 0 25px; co
 /* QAI service coverage and scope-aware regulatory layers */
 :root {
   --qai-approved: #168349;
-  --qai-pending: #f3bd30;
+  --qai-pending: #ddb653;
   --qai-none: #303c45;
   --qai-no-third: #cbd2d7;
 }
@@ -253,7 +256,7 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 18px 0 25px; co
 .swatch.qai-no-third { background: var(--qai-no-third); }
 .legend-note { margin: 5px 0 0; font-size: .75rem; color: var(--muted); }
 .tag.qai-approved { background: #d9eee2; color: #145637; }
-.tag.qai-pending { background: #fce5a2; color: #704805; }
+.tag.qai-pending { background: #f4e3b1; color: #674b13; }
 .tag.qai-none { background: #e4e8eb; color: #303c45; }
 .tag.qai-no-third { background: #f1f3f5; color: #52616d; }
 .tag { white-space: normal; }
@@ -382,7 +385,7 @@ tbody th { width: 23%; }
 <g class="state-label" data-color="third"><text x="539.8932520634137" y="227.27108073918055">IA</text></g>
 <g class="state-label" data-color="unknown"><text x="456.1885365744371" y="309.26099538739993">KS</text></g>
 <g class="state-label" data-color="public"><text x="688.2918115740067" y="320.99893550032766">KY</text></g>
-<g class="state-label" data-color="limited"><text x="577" y="446">LA</text></g>
+<g class="state-label" data-color="limited"><text x="562" y="457">LA</text></g>
 <g class="state-label" data-color="limited"><text x="918.9859054803617" y="93.53507113008526">ME</text></g>
 <g class="state-label" data-color="third"><line x1="831.5452340145476" y1="263.45591928382066" x2="905" y2="280"/>
       <rect class="callout" x="888" y="269" width="34" height="22"/><text x="905" y="280">MD</text></g>
