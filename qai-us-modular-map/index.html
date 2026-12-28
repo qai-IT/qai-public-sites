@@ -328,6 +328,13 @@ tbody th { width: 23%; }
 .federal-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; }
 .federal-list .tag { text-align: right; }
 .federal-note { color: var(--muted); font-size: .75rem; margin: 7px 0 0; }
+
+/* Service-specific QAI statuses are separate from regulatory pathways. */
+.qai-service-list { margin: 10px 0; }
+.qai-service-list .service { background: #fff; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+.qai-service-list .service dd { min-width: 0; }
+.qai-service-list .tag { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.regulatory-pathways { grid-column: 1 / -1; display: grid; gap: 8px; }
 </style>
 </head>
 <body>
@@ -544,7 +551,11 @@ function updateLayer(mode) {
   }
   buildLegend(mode);
   if (!currentCode) renderOverview();
-  else renderSummary(stateByCode.get(currentCode));
+  else {
+    const state = stateByCode.get(currentCode);
+    renderSummary(state);
+    renderDetails(state);
+  }
 }
 
 function buildLegend(mode) {
@@ -572,6 +583,23 @@ function qaiBadge(code) {
   const next = approvalEntries(code).map(row => row.effective).sort()[0];
   const label = qaiStatus(code) === "upcoming" && next ? "Approved from " + formatDate(next) : route.label;
   return element("span", { class: `tag ${route.color}` }, titleCaseLabel(label));
+}
+
+function qaiServiceStatus(state, service) {
+  const entries = approvalEntries(state.code).filter(row => row.service === service);
+  const active = entries.some(row => row.effective <= today());
+  if (active) return { color: "qai-approved", label: "Approved", entries };
+  if (entries.length) {
+    return { color: "qai-approved", label: "Approved From " + formatDate(entries.map(row => row.effective).sort()[0]), entries };
+  }
+  if (pendingServices(state.code).includes(service)) return { color: "qai-pending", label: "Application Submitted", entries };
+  if (available(state[service])) return { color: "qai-none", label: "No Application Recorded", entries };
+  return { color: "qai-no-third", label: titleCaseLabel(pathway(state, service).label), entries };
+}
+
+function qaiServiceBadge(state, service) {
+  const { color, label } = qaiServiceStatus(state, service);
+  return element("span", { class: "tag " + color }, label);
 }
 
 function renderOverview() {
@@ -658,25 +686,24 @@ function buildFederalOverview() {
 
 function buildQaiDetails(state) {
   const section = element("section", { class: "qai-section" });
-  section.append(element("h3", {}, "QAI Approvals"), qaiBadge(state.code));
-  const entries = approvalEntries(state.code);
-  if (entries.length) {
-    const list = element("ul");
-    for (const row of entries) {
-      const item = element("li");
-      const when = row.effective > today() ? "Approved, effective " + formatDate(row.effective) : "Authorized since " + formatDate(row.effective);
-      item.append(element("strong", {}, services[row.service] + " · " + when + (row.through ? " through " + formatDate(row.through) : "")), element("span", {}, row.scope));
-      list.append(item);
+  section.append(element("h3", {}, "QAI Approvals"));
+  const list = element("dl", { class: "service-list qai-service-list" });
+  for (const [service, name] of Object.entries(services)) {
+    const status = qaiServiceStatus(state, service);
+    const line = element("div", { class: "service" });
+    const value = element("dd");
+    value.append(qaiServiceBadge(state, service));
+    line.append(element("dt", {}, name), value);
+    for (const row of status.entries) {
+      const when = row.effective > today() ? "Effective " + formatDate(row.effective) : "Authorized since " + formatDate(row.effective);
+      line.append(element("dd", { class: "service-detail" }, when + (row.through ? " through " + formatDate(row.through) : "") + ". " + row.scope));
     }
-    section.append(list);
+    if (status.color === "qai-pending") {
+      line.append(element("dd", { class: "service-detail" }, "Authorization pending. Application submission is not an approval."));
+    }
+    list.append(line);
   }
-  const pending = pendingServices(state.code);
-  if (pending.length) {
-    section.append(element("p", {}, serviceNames(pending) + ": application submitted. Authorization pending."));
-  } else if (!entries.length) {
-    section.append(element("p", {}, "Contact QAI to discuss the project and available approval pathways."));
-  }
-  section.append(contactActions());
+  section.append(list, contactActions());
   return section;
 }
 
@@ -718,10 +745,11 @@ function zoomToState(shape, state, immediate = false) {
 
 function renderSummary(state) {
   const summary = element("dl", { class: "map-summary-routes" });
-  for (const [key, title] of Object.entries({ qai: "QAI", ...services })) {
+  const serviceRows = currentMode === "qai" ? Object.entries(services) : [[currentMode, services[currentMode]]];
+  for (const [key, title] of serviceRows) {
     const group = element("div");
     const value = element("dd");
-    value.append(key === "qai" ? qaiBadge(state.code) : badge(state, key));
+    value.append(currentMode === "qai" ? qaiServiceBadge(state, key) : badge(state, key));
     group.append(element("dt", {}, title), value);
     summary.append(group);
   }
@@ -794,7 +822,7 @@ function selectState(code, { updateURL = true, moveFocus = false, zoom = updateU
 function renderDetails(state) {
   const { code, name, plan, plant, agency, scope, note, planDetails, plantDetails, sources, guidance } = state;
   const header = element("header", { class: "detail-header" });
-  const kicker = element("div", { class: "detail-kicker" }, "State program");
+  const kicker = element("div", { class: "detail-kicker" }, modes[currentMode]);
   kicker.append(element("span", { class: "state-code" }, code));
   header.append(kicker, element("h2", { id: "selected-state-name", tabindex: "-1" }, name));
   if (agency) header.append(element("p", {}, agency));
@@ -802,6 +830,7 @@ function renderDetails(state) {
   const body = element("div", { class: "detail-body" });
   const serviceList = element("dl", { class: "service-list" });
   for (const [key, name, detail] of [["plan", services.plan, planDetails], ["plant", services.plant, plantDetails]]) {
+    if (currentMode !== "qai" && currentMode !== key) continue;
     const line = element("div", { class: "service" });
     const value = element("dd");
     value.append(badge(state, key));
@@ -813,12 +842,20 @@ function renderDetails(state) {
   program.append(element("h3", { class: "mini-heading" }, "Program scope"));
   if (scope) program.append(element("p", { class: "scope" }, scope));
   program.append(element("p", { class: "note" }, note));
-  body.append(buildQaiDetails(state), serviceList);
+  if (currentMode === "qai") {
+    body.append(buildQaiDetails(state));
+    const regulatory = element("section", { class: "regulatory-pathways" });
+    regulatory.append(element("h3", { class: "mini-heading" }, "Regulatory Pathways"), serviceList);
+    body.append(regulatory);
+  } else {
+    body.append(serviceList);
+  }
   if (guidance) {
     for (const [heading, paragraphs] of [
       ["For manufacturers and clients", [guidance.client, guidance.plans]],
       ["Inspector credentialing", [guidance.title + " · " + guidance.issuer, guidance.credentialing]],
     ]) {
+      if (currentMode === "plan" && heading === "Inspector credentialing") continue;
       const detail = element("section", { class: "state-guidance" });
       detail.append(element("h3", { class: "mini-heading" }, heading));
       for (const paragraph of paragraphs) detail.append(element("p", {}, paragraph));

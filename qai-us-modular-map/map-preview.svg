@@ -307,6 +307,13 @@ tbody th { width: 23%; }
 .federal-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; }
 .federal-list .tag { text-align: right; }
 .federal-note { color: var(--muted); font-size: .75rem; margin: 7px 0 0; }
+
+/* Service-specific QAI statuses are separate from regulatory pathways. */
+.qai-service-list { margin: 10px 0; }
+.qai-service-list .service { background: #fff; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+.qai-service-list .service dd { min-width: 0; }
+.qai-service-list .tag { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.regulatory-pathways { grid-column: 1 / -1; display: grid; gap: 8px; }
 ]]></style>
   <defs>
               <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f3f6fa"/><path d="M0 0v7" stroke="#ccd8e3" stroke-width="2"/></pattern>
