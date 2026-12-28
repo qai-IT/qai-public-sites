@@ -296,6 +296,14 @@ tbody th { width: 23%; }
   .contact-banner .contact-actions { width: 100%; }
   .contact-actions a { flex: 1 1 100%; white-space: normal; }
 }
+
+.federal-overview { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: #f8fafc; }
+.federal-overview h3 { margin: 0 0 5px; font-size: .9rem; }
+.federal-program { margin: 0; font-size: .83rem; font-weight: 650; color: #305873; }
+.federal-list { list-style: none; display: grid; gap: 6px; margin: 6px 0; padding: 0; }
+.federal-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .85rem; }
+.federal-list .tag { text-align: right; }
+.federal-note { color: var(--muted); font-size: .75rem; margin: 7px 0 0; }
 ]]></style>
   <defs>
               <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f3f6fa"/><path d="M0 0v7" stroke="#ccd8e3" stroke-width="2"/></pattern>
