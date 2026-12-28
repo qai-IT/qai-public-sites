@@ -89,14 +89,16 @@ kbd { display: grid; place-items: center; min-width: 20px; height: 22px; padding
 .map-caption, .map-attribution { color: #42607a; font-size: .75rem; }
 .map-controls { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 8px; }
 .map-caption { margin: 0; font-weight: 650; }
-.map-summary { min-width: 0; color: #004264; }
-.map-summary > strong { display: block; font-size: 1rem; }
-.map-summary-routes { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 2px 0 0; }
-.map-summary-routes > div { display: flex; align-items: center; gap: 4px; font-size: .75rem; }
-.map-summary-routes dt { font-weight: 650; }
-.map-summary-routes dd { margin: 0; }
-.map-summary-routes .tag { font-size: .75rem; padding: 2px 5px; }
-.map-actions { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 5px; }
+.map-controls:has(.map-summary:not([hidden])) { align-items: flex-start; padding-block: 4px 6px; }
+.map-summary { flex: 1 1 auto; min-width: 0; color: #004264; }
+.map-summary > strong { display: block; font-size: 1.0625rem; line-height: 1.25; }
+.map-summary-routes { display: grid; gap: 5px; margin: 6px 0 0; }
+.map-summary-routes > div { display: grid; grid-template-columns: 7.4rem minmax(0, 1fr); align-items: center; gap: 8px; font-size: .8125rem; }
+.map-summary-routes dt { font-weight: 650; line-height: 1.35; }
+.map-summary-routes dd { margin: 0; min-width: 0; }
+.map-summary-routes .tag { font-size: .75rem; padding: 3px 6px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.map-actions { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 5px; flex: 0 0 auto; }
+.map-controls:has(.map-summary:not([hidden])) .map-actions { flex-direction: column; align-items: stretch; }
 .map-reset, .map-details-link { min-height: 34px; color: #004264; background: white; border: 1px solid #b2d7ee; border-radius: 7px; padding: 4px 8px; font-size: .8125rem; white-space: nowrap; }
 .map-details-link { color: white; background: #004264; border-color: #004264; }
 .map-reset:disabled { color: #506579; border-color: #dbe5ed; cursor: default; }
@@ -222,8 +224,9 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 18px 0 25px; co
   .map-view { padding: 8px 8px 22px; }
   .map-controls { min-height: 70px; }
   .map-actions { flex-direction: column; align-items: stretch; }
-  .map-summary-routes { display: grid; }
-  .map-summary-routes > div { flex-wrap: wrap; column-gap: 3px; row-gap: 0; }
+  .map-controls:has(.map-summary:not([hidden])) { flex-direction: column; align-items: stretch; gap: 8px; }
+  .map-controls:has(.map-summary:not([hidden])) .map-actions { flex-direction: row; justify-content: end; align-items: center; }
+  .map-summary-routes > div { grid-template-columns: 7.1rem minmax(0, 1fr); gap: 6px; }
   .legend { flex-direction: column; gap: 4px; padding: 10px; }
   .detail-body { grid-template-columns: 1fr; }
   .service-list { grid-row: auto; }
@@ -356,9 +359,8 @@ tbody th { width: 23%; }
       <div class="surface map-card">
         <div class="map-toolbar">
           <div class="modes" aria-label="Map layer">
-            <button type="button" data-mode="qai" aria-pressed="true">QAI approvals</button>
-            <button type="button" data-mode="plan" aria-pressed="false">Plan review</button>
-            <button type="button" data-mode="plant" aria-pressed="false">Factory inspection</button>
+            <button type="button" data-mode="qai" aria-pressed="true">QAI Approvals</button>
+            <button type="button" data-mode="plan" aria-pressed="false">Plan Review</button>
           </div>
           <div class="search-wrap">
             <div class="search-field"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.8"/><path d="m12 12 4.3 4.3"/></svg><input id="search" aria-label="Find a state" placeholder="Find a state…" type="search" autocomplete="off" aria-controls="matches" aria-expanded="false" role="combobox" aria-autocomplete="list"><kbd>/</kbd></div>
@@ -390,15 +392,15 @@ tbody th { width: 23%; }
     </section>
     <section class="directory" id="directory" aria-labelledby="directory-title">
       <div class="section-heading"><div><h2 id="directory-title">State directory</h2><p>Compare QAI recognition and both regulatory pathways across the 50 states and D.C.</p></div>
-      <label class="directory-filter"><span>Filter by</span><select id="directory-filter"><option value="all">All states</option><option value="qai">QAI approvals</option><option value="upcoming">Upcoming QAI approvals</option><option value="pending">QAI applications submitted</option><option value="both">Both pathways</option><option value="plan">Plan review pathway</option><option value="plant">Inspection pathway</option><option value="unconfirmed">At least one unconfirmed</option></select></label></div>
+      <label class="directory-filter"><span>Filter by</span><select id="directory-filter"><option value="all">All states</option><option value="qai">QAI Approvals</option><option value="upcoming">Upcoming QAI Approvals</option><option value="pending">QAI Applications Submitted</option><option value="both">Both pathways</option><option value="plan">Plan Review Pathway</option><option value="plant">Inspection Pathway</option><option value="unconfirmed">At least one unconfirmed</option></select></label></div>
       <div class="surface table-wrap">
-        <table><thead><tr><th scope="col">State</th><th scope="col">QAI approvals</th><th scope="col">Plan review</th><th scope="col">In-plant inspection</th></tr></thead><tbody id="directory-rows"></tbody></table>
+        <table><thead><tr><th scope="col">State</th><th scope="col">QAI Approvals</th><th scope="col">Plan Review</th><th scope="col">In-Plant Inspection</th></tr></thead><tbody id="directory-rows"></tbody></table>
       </div>
     </section>
     <section id="methodology" class="methodology surface" aria-labelledby="methodology-title">
       <h2 id="methodology-title">Methodology</h2>
       <div class="method-grid"><div><h3>What the map covers</h3><p>State pathways for code-built modular and industrialized buildings. Factory inspections cover off-site production. HUD-code manufactured homes and work at the installation site fall outside the state modular map. Federal program status is listed separately in the QAI approvals overview.</p></div>
-      <div><h3>How to read the map key</h3><p><strong>QAI approvals</strong> shows confirmed QAI agency or affiliated professional authorizations in green, submitted applications in amber, other identified third-party pathways in charcoal, and jurisdictions with no identified third-party pathway in grey. An application is not an authorization. A grey state may need AHJ confirmation. <strong>Third-party</strong> indicates a state-authorized independent route. <strong>State</strong> indicates review or inspections led by the state. <strong>Specific route</strong> identifies a distinct residential, facility-location, professional or other program condition. <strong>AHJ / confirm</strong> means consult the local or applicable authority having jurisdiction; no general route is asserted.</p></div>
+      <div><h3>How to read the map key</h3><p><strong>QAI Approvals</strong> shows confirmed QAI agency or affiliated professional authorizations in green, submitted applications in amber, other identified third-party pathways in charcoal, and jurisdictions with no identified third-party pathway in grey. An application is not an authorization. A grey state may need AHJ confirmation. <strong>Third-party</strong> indicates a state-authorized independent route. <strong>State</strong> indicates review or inspections led by the state. <strong>Specific route</strong> identifies a distinct residential, facility-location, professional or other program condition. <strong>AHJ / confirm</strong> means consult the local or applicable authority having jurisdiction; no general route is asserted.</p></div>
       <div><h3>Using the sources</h3><p>Each confirmed pathway links to its rules or program guidance. Check the building type, approval scope and current agency intake with the regulator before filing. Contact QAI to confirm its current approval and service scope for your project.</p><p>Last full pathway dataset review: <time datetime="2026-12-15">Dec 15, 2026</time>. The update date above reflects the published Git revision.</p></div></div>
     </section>
     <footer>
@@ -434,8 +436,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const search = document.querySelector("#search");
 const matchesList = document.querySelector("#matches");
 const directoryFilter = document.querySelector("#directory-filter");
-const services = { plan: "Plan review", plant: "Factory inspection" };
-const modes = { qai: "QAI approvals", ...services };
+const services = { plan: "Plan Review", plant: "Factory Inspection" };
+const modes = { qai: "QAI Approvals", ...services };
 let currentMode = "qai";
 const available = status => status === "a" || status === "c";
 let currentCode = null;
@@ -547,7 +549,7 @@ function updateLayer(mode) {
 function buildLegend(mode) {
   legendList.replaceChildren(...Object.values(routes[mode]).map(({ color, label }) => {
     const item = element("li");
-    item.append(element("span", { class: `swatch ${color}`, "aria-hidden": "true" }), label);
+    item.append(element("span", { class: `swatch ${color}`, "aria-hidden": "true" }), titleCaseLabel(label));
     return item;
   }));
   document.querySelector("#legend-note").textContent = mode === "qai"
@@ -555,22 +557,26 @@ function buildLegend(mode) {
     : "AHJ / confirm: local or applicable authority having jurisdiction. Green-hatched states have specific conditions; select a state for the full scope.";
 }
 
+function titleCaseLabel(label) {
+  return label.replace(/(^|[\s/-])([a-z])/g, (_, prefix, letter) => prefix + letter.toUpperCase());
+}
+
 function badge(state, mode) {
   const route = pathway(state, mode);
-  return element("span", { class: `tag ${state[mode]}` }, route.label);
+  return element("span", { class: `tag ${state[mode]}` }, titleCaseLabel(route.label));
 }
 
 function qaiBadge(code) {
   const route = qaiRoute(code);
   const next = approvalEntries(code).map(row => row.effective).sort()[0];
   const label = qaiStatus(code) === "upcoming" && next ? "Approved from " + formatDate(next) : route.label;
-  return element("span", { class: `tag ${route.color}` }, label);
+  return element("span", { class: `tag ${route.color}` }, titleCaseLabel(label));
 }
 
 function renderOverview() {
   const header = element("header", { class: "detail-header" });
   const body = element("div", { class: "detail-body overview-body" });
-  header.append(element("div", { class: "detail-kicker" }, currentMode === "qai" ? "QAI U.S. Modular Program" : "Regulatory pathways"), element("h2", { id: "selected-state-name", tabindex: "-1" }, currentMode === "qai" ? "QAI approvals" : services[currentMode]));
+  header.append(element("div", { class: "detail-kicker" }, currentMode === "qai" ? "QAI U.S. Modular Program" : "Regulatory Pathways"), element("h2", { id: "selected-state-name", tabindex: "-1" }, currentMode === "qai" ? "QAI Approvals" : services[currentMode]));
   const list = element("ul", { class: "overview-list" });
   if (currentMode === "qai") {
     const active = states.filter(state => activeQai(state.code));
@@ -651,7 +657,7 @@ function buildFederalOverview() {
 
 function buildQaiDetails(state) {
   const section = element("section", { class: "qai-section" });
-  section.append(element("h3", {}, "QAI approvals"), qaiBadge(state.code));
+  section.append(element("h3", {}, "QAI Approvals"), qaiBadge(state.code));
   const entries = approvalEntries(state.code);
   if (entries.length) {
     const list = element("ul");
@@ -839,7 +845,7 @@ function renderDetails(state) {
 
 function buildContacts({ code, sources }) {
   const section = element("section", { class: "regulator-contacts" });
-  section.append(element("h3", {}, "Regulator contacts"));
+  section.append(element("h3", {}, "Regulator Contacts"));
   const entries = contactsByState.get(code) ?? [];
   if (!entries.length) {
     const fallback = sources.length
